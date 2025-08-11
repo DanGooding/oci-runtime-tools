@@ -359,12 +359,6 @@
     },
     {
       "names": [
-        "chroot"
-      ],
-      "action": "SCMP_ACT_ALLOW"
-    },
-    {
-      "names": [
         "bpf",
         "clone",
         "fanotify_init",
@@ -378,6 +372,12 @@
         "umount",
         "umount2",
         "unshare"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    },
+    {
+      "names": [
+        "chroot"
       ],
       "action": "SCMP_ACT_ALLOW"
     },

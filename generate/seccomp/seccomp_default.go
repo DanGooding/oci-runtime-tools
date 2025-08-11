@@ -2,6 +2,7 @@ package seccomp
 
 import (
 	"runtime"
+	"sort"
 
 	"github.com/opencontainers/runtime-spec/specs-go"
 	rspec "github.com/opencontainers/runtime-spec/specs-go"
@@ -406,7 +407,14 @@ func VariantProfile(rs *specs.Spec, arch rspec.Arch, extraSyscalls []string) *rs
 		caps[cap] = true
 	}
 
+	// map iteration order is unstable - iter caps in sorted order
+	var sortedCaps []string
 	for cap := range caps {
+		sortedCaps = append(sortedCaps, cap)
+	}
+	sort.Strings(sortedCaps)
+
+	for _, cap := range sortedCaps {
 		switch cap {
 		case "CAP_DAC_READ_SEARCH":
 			syscalls = append(syscalls, []rspec.LinuxSyscall{
