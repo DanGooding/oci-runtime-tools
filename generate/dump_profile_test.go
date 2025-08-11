@@ -49,3 +49,18 @@ func TestSysAdminProfile(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestBubblewrapProfile(t *testing.T) {
+	generator, err := createGenerator()
+	if err != nil {
+		t.Error(err)
+	}
+	generator.AddProcessCapability("CAP_SYS_ADMIN")
+
+	var extraSyscalls = []string{"pivot_root"}
+	var profile = seccomp.VariantProfile(generator.Config, specs.ArchAARCH64, extraSyscalls)
+	err = writeProfile(profile, "bubblewrap-profile.json")
+	if err != nil {
+		t.Error(err)
+	}
+}
