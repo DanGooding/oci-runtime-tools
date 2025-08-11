@@ -599,13 +599,15 @@ func VariantProfile(rs *specs.Spec, arch rspec.Arch, extraSyscalls []string) *rs
 		}...)
 	}
 
-	syscalls = append(syscalls, []rspec.LinuxSyscall{
-		{
-			Names:  extraSyscalls,
-			Action: rspec.ActAllow,
-			Args:   []rspec.LinuxSeccompArg{},
-		},
-	}...)
+	if len(extraSyscalls) > 0 {
+		syscalls = append(syscalls, []rspec.LinuxSyscall{
+			{
+				Names:  extraSyscalls,
+				Action: rspec.ActAllow,
+				Args:   []rspec.LinuxSeccompArg{},
+			},
+		}...)
+	}
 
 	return &rspec.LinuxSeccomp{
 		DefaultAction: rspec.ActErrno,

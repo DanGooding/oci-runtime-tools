@@ -2,12 +2,13 @@ package generate_test
 
 import (
 	"encoding/json"
-	"os"
 	"testing"
 
 	"github.com/opencontainers/runtime-spec/specs-go"
 	"github.com/opencontainers/runtime-tools/generate"
 	"github.com/opencontainers/runtime-tools/generate/seccomp"
+
+	"github.com/sebdah/goldie/v2"
 )
 
 func createGenerator() (generate.Generator, error) {
@@ -15,14 +16,14 @@ func createGenerator() (generate.Generator, error) {
 	return generate.New(os)
 }
 
-func writeProfile(profile *specs.LinuxSeccomp, filename string) error {
+func assertProfile(t *testing.T, goldenFilename string, profile *specs.LinuxSeccomp) {
 	bytes, err := json.MarshalIndent(profile, "", "  ")
 	if err != nil {
-		return err
+		t.Error(err)
 	}
 
-	err = os.WriteFile(filename, bytes, 0644)
-	return err
+	goldie := goldie.New(t)
+	goldie.Assert(t, goldenFilename, bytes)
 }
 
 func TestDefaultProfile(t *testing.T) {
@@ -31,10 +32,7 @@ func TestDefaultProfile(t *testing.T) {
 		t.Error(err)
 	}
 	var profile = seccomp.DefaultProfile(generator.Config)
-	err = writeProfile(profile, "default.json")
-	if err != nil {
-		t.Error(err)
-	}
+	assertProfile(t, "default.json", profile)
 }
 
 func TestSysAdminProfile(t *testing.T) {
@@ -44,10 +42,7 @@ func TestSysAdminProfile(t *testing.T) {
 	}
 	generator.AddProcessCapability("CAP_SYS_ADMIN")
 	var profile = seccomp.DefaultProfile(generator.Config)
-	err = writeProfile(profile, "sys_admin.json")
-	if err != nil {
-		t.Error(err)
-	}
+	assertProfile(t, "sys_admin.json", profile)
 }
 
 func TestBubblewrapProfile(t *testing.T) {
@@ -59,8 +54,6 @@ func TestBubblewrapProfile(t *testing.T) {
 
 	var extraSyscalls = []string{"pivot_root"}
 	var profile = seccomp.VariantProfile(generator.Config, specs.ArchAARCH64, extraSyscalls)
-	err = writeProfile(profile, "bubblewrap-profile.json")
-	if err != nil {
-		t.Error(err)
-	}
+
+	assertProfile(t, "bubblewrap-profile.json", profile)
 }
