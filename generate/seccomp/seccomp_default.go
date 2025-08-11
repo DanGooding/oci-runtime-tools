@@ -32,6 +32,10 @@ func arches() []rspec.Arch {
 
 // DefaultProfile defines the whitelist for the default seccomp profile.
 func DefaultProfile(rs *specs.Spec) *rspec.LinuxSeccomp {
+	return VariantProfile(rs, rspec.Arch(runtime.GOARCH), []string{})
+}
+
+func VariantProfile(rs *specs.Spec, arch rspec.Arch, extraSyscalls []string) *rspec.LinuxSeccomp {
 	syscalls := []rspec.LinuxSyscall{
 		{
 			Names: []string{
@@ -536,7 +540,6 @@ func DefaultProfile(rs *specs.Spec) *rspec.LinuxSeccomp {
 		}...)
 	}
 
-	arch := runtime.GOARCH
 	switch arch {
 	case "arm", "arm64":
 		syscalls = append(syscalls, []rspec.LinuxSyscall{
@@ -595,6 +598,14 @@ func DefaultProfile(rs *specs.Spec) *rspec.LinuxSeccomp {
 			},
 		}...)
 	}
+
+	syscalls = append(syscalls, []rspec.LinuxSyscall{
+		{
+			Names:  extraSyscalls,
+			Action: rspec.ActAllow,
+			Args:   []rspec.LinuxSeccompArg{},
+		},
+	}...)
 
 	return &rspec.LinuxSeccomp{
 		DefaultAction: rspec.ActErrno,
