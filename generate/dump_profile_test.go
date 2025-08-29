@@ -31,7 +31,7 @@ func TestDefaultProfile(t *testing.T) {
 	if err != nil {
 		t.Error(err)
 	}
-	var profile = seccomp.DefaultProfile(generator.Config)
+	var profile = seccomp.VariantProfile(generator.Config, "amd64", []string{})
 	assertProfile(t, "default.json", profile)
 }
 
@@ -41,7 +41,7 @@ func TestSysAdminProfile(t *testing.T) {
 		t.Error(err)
 	}
 	generator.AddProcessCapability("CAP_SYS_ADMIN")
-	var profile = seccomp.DefaultProfile(generator.Config)
+	var profile = seccomp.VariantProfile(generator.Config, "amd64", []string{})
 	assertProfile(t, "sys_admin.json", profile)
 }
 
@@ -53,7 +53,7 @@ func TestBubblewrapProfile(t *testing.T) {
 	generator.AddProcessCapability("CAP_SYS_ADMIN")
 
 	var extraSyscalls = []string{"pivot_root"}
-	var profile = seccomp.VariantProfile(generator.Config, specs.ArchAARCH64, extraSyscalls)
+	var profile = seccomp.VariantProfile(generator.Config, "amd64", extraSyscalls)
 
 	assertProfile(t, "bubblewrap-profile.json", profile)
 }

@@ -8,10 +8,8 @@ import (
 	rspec "github.com/opencontainers/runtime-spec/specs-go"
 )
 
-func arches() []rspec.Arch {
-	native := runtime.GOARCH
-
-	switch native {
+func arches(goarch string) []rspec.Arch {
+	switch goarch {
 	case "amd64":
 		return []rspec.Arch{rspec.ArchX86_64, rspec.ArchX86, rspec.ArchX32}
 	case "arm64":
@@ -33,10 +31,10 @@ func arches() []rspec.Arch {
 
 // DefaultProfile defines the whitelist for the default seccomp profile.
 func DefaultProfile(rs *specs.Spec) *rspec.LinuxSeccomp {
-	return VariantProfile(rs, rspec.Arch(runtime.GOARCH), []string{})
+	return VariantProfile(rs, runtime.GOARCH, []string{})
 }
 
-func VariantProfile(rs *specs.Spec, arch rspec.Arch, extraSyscalls []string) *rspec.LinuxSeccomp {
+func VariantProfile(rs *specs.Spec, goarch string, extraSyscalls []string) *rspec.LinuxSeccomp {
 	syscalls := []rspec.LinuxSyscall{
 		{
 			Names: []string{
@@ -548,7 +546,7 @@ func VariantProfile(rs *specs.Spec, arch rspec.Arch, extraSyscalls []string) *rs
 		}...)
 	}
 
-	switch arch {
+	switch goarch {
 	case "arm", "arm64":
 		syscalls = append(syscalls, []rspec.LinuxSyscall{
 			{
@@ -619,7 +617,8 @@ func VariantProfile(rs *specs.Spec, arch rspec.Arch, extraSyscalls []string) *rs
 
 	return &rspec.LinuxSeccomp{
 		DefaultAction: rspec.ActErrno,
-		Architectures: arches(),
+		// TODO: take this as input too
+		Architectures: arches(goarch),
 		Syscalls:      syscalls,
 	}
 }
